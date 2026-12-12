@@ -26,6 +26,9 @@ Needs a C compiler, make, Java 17+ (only for WireMock) and two libraries
 sudo apt install build-essential pkg-config libcurl4-openssl-dev libncurses-dev
 ```
 
+On a Mac, the Xcode command line tools (`xcode-select --install`) provide the
+compiler, make, libcurl and ncurses; nothing else to install besides Java.
+
 Terminal 1 — the fake hub (downloads the WireMock jar the first time):
 
 ```bash

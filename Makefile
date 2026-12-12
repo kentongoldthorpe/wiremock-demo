@@ -11,8 +11,19 @@ CFLAGS  += -std=c11 -Wall -Wextra -D_DEFAULT_SOURCE
 # cJSON is vendored in src/ (cJSON.c + cJSON.h), so it is compiled in, not linked.
 HUB_SRC  = src/hub.c src/cJSON.c
 HUB_HDR  = src/hub.h src/cJSON.h
-LIBS_HUB = $(shell pkg-config --libs libcurl) -lm
-LIBS_UI  = $(shell pkg-config --libs ncursesw) -lpthread
+
+# Ask pkg-config for linker flags where it exists (Linux, the Pi). Where it
+# doesn't (a stock Mac), fall back to the plain library names.
+LIBS_CURL    := $(shell pkg-config --libs libcurl 2>/dev/null)
+LIBS_NCURSES := $(shell pkg-config --libs ncursesw 2>/dev/null)
+ifeq ($(strip $(LIBS_CURL)),)
+LIBS_CURL := -lcurl
+endif
+ifeq ($(strip $(LIBS_NCURSES)),)
+LIBS_NCURSES := -lncurses
+endif
+LIBS_HUB = $(LIBS_CURL) -lm
+LIBS_UI  = $(LIBS_NCURSES) -lpthread
 
 all: build/pocket
 
