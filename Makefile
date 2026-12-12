@@ -8,16 +8,19 @@
 CC      ?= cc
 CFLAGS  ?= -O2 -g
 CFLAGS  += -std=c11 -Wall -Wextra -D_DEFAULT_SOURCE
-LIBS_HUB = $(shell pkg-config --libs libcurl libcjson)
+# cJSON is vendored in src/ (cJSON.c + cJSON.h), so it is compiled in, not linked.
+HUB_SRC  = src/hub.c src/cJSON.c
+HUB_HDR  = src/hub.h src/cJSON.h
+LIBS_HUB = $(shell pkg-config --libs libcurl) -lm
 LIBS_UI  = $(shell pkg-config --libs ncursesw) -lpthread
 
 all: build/pocket
 
-build/pocket: src/main.c src/hub.c src/hub.h | build
-	$(CC) $(CFLAGS) -o $@ src/main.c src/hub.c $(LIBS_HUB) $(LIBS_UI)
+build/pocket: src/main.c $(HUB_SRC) $(HUB_HDR) | build
+	$(CC) $(CFLAGS) -o $@ src/main.c $(HUB_SRC) $(LIBS_HUB) $(LIBS_UI)
 
-build/test_hub: tests/test_hub.c src/hub.c src/hub.h | build
-	$(CC) $(CFLAGS) -Isrc -o $@ tests/test_hub.c src/hub.c $(LIBS_HUB)
+build/test_hub: tests/test_hub.c $(HUB_SRC) $(HUB_HDR) | build
+	$(CC) $(CFLAGS) -Isrc -o $@ tests/test_hub.c $(HUB_SRC) $(LIBS_HUB)
 
 build:
 	mkdir -p build

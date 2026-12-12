@@ -19,10 +19,11 @@ which is also the point of this repo: learning WireMock by using it for real.
 
 ## Quick start
 
-Needs a C compiler, make, Java 17+ (only for WireMock) and three libraries:
+Needs a C compiler, make, Java 17+ (only for WireMock) and two libraries
+(cJSON is bundled in `src/`):
 
 ```bash
-sudo apt install build-essential pkg-config libcurl4-openssl-dev libcjson-dev libncurses-dev
+sudo apt install build-essential pkg-config libcurl4-openssl-dev libncurses-dev
 ```
 
 Terminal 1 — the fake hub (downloads the WireMock jar the first time):
@@ -55,6 +56,7 @@ make test
 | Path | What |
 |---|---|
 | `src/hub.h`, `src/hub.c` | HTTP client for the hub. The API contract is documented at the top of `hub.h`. |
+| `src/cJSON.c`, `src/cJSON.h` | Bundled [cJSON](https://github.com/DaveGamble/cJSON) 1.7.19 JSON parser (MIT, see `src/cJSON.LICENSE`). |
 | `src/main.c` | ncurses UI plus a background thread that sends and polls. |
 | `tests/test_hub.c` | Tests for `hub.c`; each one programs WireMock, then calls the real client. |
 | `wiremock/mappings/` | Stub files that make WireMock act as a playable demo hub. |

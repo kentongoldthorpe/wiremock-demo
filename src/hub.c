@@ -4,8 +4,9 @@
 #include <stdlib.h>
 #include <string.h>
 
-#include <cjson/cJSON.h>
 #include <curl/curl.h>
+
+#include "cJSON.h"
 
 #define MAX_BODY (64 * 1024) /* a pocket device never needs more than this */
 

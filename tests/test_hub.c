@@ -14,8 +14,9 @@
 #include <stdlib.h>
 #include <string.h>
 
-#include <cjson/cJSON.h>
 #include <curl/curl.h>
+
+#include "cJSON.h"
 
 #include "hub.h"
 
