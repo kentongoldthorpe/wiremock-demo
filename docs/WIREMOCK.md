@@ -7,8 +7,9 @@ been built, so WireMock stands in for it. That gives two things:
 - **a fake hub to develop against** (`make mock`), and
 - **a test double** that can misbehave on command (`make test`).
 
-WireMock is written in Java, but we run it *standalone* as a separate process,
-so the app can be in any language. Ours is C; all WireMock sees is HTTP.
+WireMock is written in Java, but we run it as a separate process from the
+official Docker image (`wiremock/wiremock`), so there's no Java to install and
+the app can be in any language. Ours is C; all WireMock sees is HTTP.
 
 Each section below is one concept, with the file in this repo that uses it and
 something to try.
@@ -25,8 +26,15 @@ A stub is a JSON object with a `request` (what to match) and a `response`
 }
 ```
 
-WireMock loads every `.json` file in `<root-dir>/mappings` at startup
-(`scripts/wiremock.sh` passes `--root-dir wiremock`).
+WireMock loads every `.json` file in its `mappings` directory at startup. In
+the Docker image that is `/home/wiremock/mappings`, so `scripts/wiremock.sh`
+mounts this repo's `wiremock/` folder at `/home/wiremock`:
+
+```bash
+docker run --rm -p 8080:8080 -v "$PWD/wiremock:/home/wiremock" wiremock/wiremock:3.13.2 --verbose
+```
+
+Anything after the image name is passed to WireMock as a command-line flag.
 
 **Try it:** with `make mock` running:
 
@@ -162,8 +170,9 @@ confirm the app's typing stays responsive (networking is on its own thread).
 2. Make the hub return 429 for the third message sent in a row (scenario with
    three states), and decide how the app should show it.
 3. Write a test for `EMPTY_RESPONSE`. Which `hub_rc` should it produce?
-4. Try recording: run WireMock with `--proxy-all <some real API> --record-mappings`
-   and see the stub files it writes for you.
+4. Try recording: add `--proxy-all <some real API> --record-mappings` after the
+   image name in the `docker run` command and see the stub files it writes
+   into `wiremock/mappings` for you.
 
 ## What WireMock is not
 

@@ -19,7 +19,7 @@ which is also the point of this repo: learning WireMock by using it for real.
 
 ## Quick start
 
-Needs a C compiler, make, Java 17+ (only for WireMock) and two libraries
+Needs a C compiler, make, Docker (only for WireMock) and two libraries
 (cJSON is bundled in `src/`):
 
 ```bash
@@ -27,9 +27,9 @@ sudo apt install build-essential pkg-config libcurl4-openssl-dev libncurses-dev
 ```
 
 On a Mac, the Xcode command line tools (`xcode-select --install`) provide the
-compiler, make, libcurl and ncurses; nothing else to install besides Java.
+compiler, make, libcurl and ncurses; nothing else to install besides Docker.
 
-Terminal 1 — the fake hub (downloads the WireMock jar the first time):
+Terminal 1 — the fake hub (pulls the `wiremock/wiremock` image the first time):
 
 ```bash
 make mock
@@ -48,7 +48,7 @@ bar flips to `NO LINK`; start it again and the app reconnects.
 Options: `build/pocket -u http://192.168.4.1:8080 -n trinity`
 (or `POCKET_HUB` / `POCKET_HANDLE`).
 
-Run the tests (starts and stops its own WireMock on port 8089):
+Run the tests (starts and removes its own WireMock container on port 8089):
 
 ```bash
 make test
@@ -63,7 +63,7 @@ make test
 | `src/main.c` | ncurses UI plus a background thread that sends and polls. |
 | `tests/test_hub.c` | Tests for `hub.c`; each one programs WireMock, then calls the real client. |
 | `wiremock/mappings/` | Stub files that make WireMock act as a playable demo hub. |
-| `scripts/` | Download/run WireMock, run the tests. |
+| `scripts/` | Run WireMock in Docker, run the tests. |
 | `docs/WIREMOCK.md` | **Start here to learn WireMock** — a walkthrough using this repo's files. |
 
 ## Footprint
