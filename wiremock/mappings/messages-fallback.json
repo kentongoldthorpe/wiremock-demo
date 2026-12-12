@@ -1,0 +1,12 @@
+{
+  "name": "poll: nothing new (fallback)",
+  "priority": 10,
+  "request": {
+    "method": "GET",
+    "urlPath": "/api/v1/messages"
+  },
+  "response": {
+    "status": 200,
+    "jsonBody": { "messages": [] }
+  }
+}

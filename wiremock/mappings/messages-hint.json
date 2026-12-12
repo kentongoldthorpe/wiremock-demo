@@ -1,0 +1,18 @@
+{
+  "name": "poll: deliver the hint once it is unlocked",
+  "scenarioName": "hint",
+  "requiredScenarioState": "hint-unlocked",
+  "newScenarioState": "hint-delivered",
+  "request": {
+    "method": "GET",
+    "urlPath": "/api/v1/messages"
+  },
+  "response": {
+    "status": 200,
+    "jsonBody": {
+      "messages": [
+        { "id": 3, "from": "oracle", "text": "the code is taped under the red keyboard. hurry." }
+      ]
+    }
+  }
+}
