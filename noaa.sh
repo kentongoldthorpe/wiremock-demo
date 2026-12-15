@@ -24,7 +24,7 @@ if [ -z "$lat" ] || [ -z "$lon" ]; then
 fi
 
 base_url="${NOAA_BASE_URL:-https://api.weather.gov}"
-user_agent="${NOAA_USER_AGENT:-user-agent}"
+user_agent="${NOAA_USER_AGENT:-kenton}"
 
 curl -sS ${header:+-D "$header"} \
   "$base_url/points/$lat,$lon" \
