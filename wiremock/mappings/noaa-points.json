@@ -1,0 +1,14 @@
+{
+  "name": "NOAA points 38.8,-77.0",
+  "request": {
+    "method": "GET",
+    "urlPath": "/points/38.8,-77.0"
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "Content-Type": "application/geo+json"
+    },
+    "bodyFileName": "noaa-points.json"
+  }
+}

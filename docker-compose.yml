@@ -1,0 +1,10 @@
+services:
+  wiremock:
+    image: wiremock/wiremock:latest
+    container_name: wiremock
+    ports:
+      - "8080:8080"
+    volumes:
+      # WireMock reads ./wiremock/mappings (stubs) and ./wiremock/__files (bodies)
+      - ./wiremock:/home/wiremock
+    command: ["--verbose"]
