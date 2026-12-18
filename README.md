@@ -3,7 +3,7 @@
 Record a real API through WireMock, then turn the recording into stubs that
 match on the request's shape plus a few chosen values.
 
-Needs `docker`, `curl` and `jq`.
+Needs `docker` and Python 3.9 or later. No packages to install.
 
 ## Run it
 
@@ -12,26 +12,31 @@ docker compose up -d
 ```
 
 ```bash
-bin/mockpipe specs/noaa.json -- ./noaa.sh -y 38.8 -x -77.0
+./mockpipe.py run specs/noaa.json -- ./noaa.sh -y 38.8 -x -77.0
 ```
 
-`mockpipe` runs the command with `NOAA_BASE_URL` pointing at WireMock, which
-forwards to the real API and records. The recording then goes through:
+`run` executes the command with `NOAA_BASE_URL` pointing at WireMock, which
+forwards to the real API and records. The recording then goes through the
+stages below. Each is also a subcommand that reads and writes WireMock's
+`{"mappings": [...]}` JSON, so they can be piped by hand:
 
-```
-mock-record stop | mock-validate | mock-guard | mock-rewrite | mock-load
+```bash
+./mockpipe.py stop | ./mockpipe.py validate specs/noaa.json | ./mockpipe.py guard specs/noaa.json | ./mockpipe.py rewrite specs/noaa.json | ./mockpipe.py load
 ```
 
 | Stage | What it does |
 | --- | --- |
-| `mock-record` | Starts and stops WireMock's own recorder. |
-| `mock-validate` | Rejects calls the spec does not list, unexpected statuses, and responses that do not fit the endpoint's schema. |
-| `mock-guard` | Rejects the recording if a secret's value appears in it. |
-| `mock-rewrite` | Loosens request matching to shell plus pinned values; points the real base URL at the mock; keeps only the listed response headers. |
-| `mock-load` | Writes one file per stub to `wiremock/mappings` and reloads WireMock. |
+| `start`, `stop` | Start and stop WireMock's own recorder. |
+| `validate` | Rejects calls the spec does not list, unexpected statuses, and responses that do not fit the endpoint's schema. |
+| `guard` | Rejects the recording if a secret's value appears in it. |
+| `rewrite` | Loosens request matching to shell plus pinned values; points the real base URL at the mock; keeps only the listed response headers. |
+| `load` | Writes one file per stub to `wiremock/mappings` and reloads WireMock. |
 
-Each stage reads and writes WireMock's `{"mappings": [...]}` JSON, so any of
-them can be run alone on a saved recording.
+The stages are plain functions in `mockpipe.py`. Test them with:
+
+```bash
+python3 -m unittest
+```
 
 ## The spec
 
@@ -52,5 +57,5 @@ One file per API in `specs/`:
 Make a response schema from a sample, then review it:
 
 ```bash
-bin/mock-schema < golden/noaa/points.json > specs/noaa/points.response.schema.json
+./mockpipe.py schema < golden/noaa/points.json > specs/noaa/points.response.schema.json
 ```

@@ -1,6 +1,0 @@
-#!/bin/bash
-# mock-schema < sample.json > schema.json
-# Prints the shell (JSON Schema, no values) of a JSON document.
-set -u
-here="$(cd "$(dirname "$0")/.." && pwd)"
-jq -L "$here/lib" 'include "schema"; infer'
