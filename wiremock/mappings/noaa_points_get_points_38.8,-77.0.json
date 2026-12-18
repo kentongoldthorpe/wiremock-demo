@@ -1,5 +1,5 @@
 {
-  "id": "b46f4c63-b330-4541-9ea0-01bdd321be11",
+  "id": "33d73e2f-9e77-4f34-863a-3e43b45545bc",
   "name": "noaa points GET /points/38.8,-77.0",
   "request": {
     "method": "GET",
@@ -86,8 +86,8 @@
           "geometry": {
             "type": "Point",
             "coordinates": [
-              -77.0116912,
-              38.8037759
+              -77.012478,
+              38.8065345
             ]
           },
           "properties": {
@@ -109,15 +109,15 @@
         "timeZone": "America/New_York",
         "radarStation": "KLWX",
         "astronomicalData": {
-          "sunrise": "2026-12-14T07:18:27-05:00",
-          "sunset": "2026-12-14T16:47:01-05:00",
-          "transit": "2026-12-14T12:02:44-05:00",
-          "civilTwilightBegin": "2026-12-14T06:48:42-05:00",
-          "civilTwilightEnd": "2026-12-14T17:16:46-05:00",
-          "nauticalTwilightBegin": "2026-12-14T06:15:19-05:00",
-          "nauticalTwilightEnd": "2026-12-14T17:50:09-05:00",
-          "astronomicalTwilightBegin": "2026-12-14T05:42:56-05:00",
-          "astronomicalTwilightEnd": "2026-12-14T18:22:32-05:00"
+          "sunrise": "2026-12-17T07:20:26-05:00",
+          "sunset": "2026-12-17T16:47:57-05:00",
+          "transit": "2026-12-17T12:04:11-05:00",
+          "civilTwilightBegin": "2026-12-17T06:50:38-05:00",
+          "civilTwilightEnd": "2026-12-17T17:17:44-05:00",
+          "nauticalTwilightBegin": "2026-12-17T06:17:13-05:00",
+          "nauticalTwilightEnd": "2026-12-17T17:51:10-05:00",
+          "astronomicalTwilightBegin": "2026-12-17T05:44:47-05:00",
+          "astronomicalTwilightEnd": "2026-12-17T18:23:35-05:00"
         },
         "nwr": {
           "transmitter": "WNG736",
@@ -128,5 +128,5 @@
       }
     }
   },
-  "uuid": "b46f4c63-b330-4541-9ea0-01bdd321be11"
+  "uuid": "33d73e2f-9e77-4f34-863a-3e43b45545bc"
 }
