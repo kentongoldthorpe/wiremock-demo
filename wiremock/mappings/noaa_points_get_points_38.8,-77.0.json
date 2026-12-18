@@ -1,0 +1,132 @@
+{
+  "id": "b46f4c63-b330-4541-9ea0-01bdd321be11",
+  "name": "noaa points GET /points/38.8,-77.0",
+  "request": {
+    "method": "GET",
+    "urlPathTemplate": "/points/{point}",
+    "pathParameters": {
+      "point": {
+        "equalTo": "38.8,-77.0"
+      }
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "Content-Type": "application/geo+json"
+    },
+    "jsonBody": {
+      "@context": [
+        "https://geojson.org/geojson-ld/geojson-context.jsonld",
+        {
+          "@version": "1.1",
+          "wx": "http://localhost:8080/ontology#",
+          "s": "https://schema.org/",
+          "geo": "http://www.opengis.net/ont/geosparql#",
+          "unit": "http://codes.wmo.int/common/unit/",
+          "@vocab": "http://localhost:8080/ontology#",
+          "geometry": {
+            "@id": "s:GeoCoordinates",
+            "@type": "geo:wktLiteral"
+          },
+          "city": "s:addressLocality",
+          "state": "s:addressRegion",
+          "distance": {
+            "@id": "s:Distance",
+            "@type": "s:QuantitativeValue"
+          },
+          "bearing": {
+            "@type": "s:QuantitativeValue"
+          },
+          "value": {
+            "@id": "s:value"
+          },
+          "unitCode": {
+            "@id": "s:unitCode",
+            "@type": "@id"
+          },
+          "forecastOffice": {
+            "@type": "@id"
+          },
+          "forecastGridData": {
+            "@type": "@id"
+          },
+          "publicZone": {
+            "@type": "@id"
+          },
+          "county": {
+            "@type": "@id"
+          }
+        }
+      ],
+      "id": "http://localhost:8080/points/38.8,-77",
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -77,
+          38.8
+        ]
+      },
+      "properties": {
+        "@id": "http://localhost:8080/points/38.8,-77",
+        "@type": "wx:Point",
+        "cwa": "LWX",
+        "type": "land",
+        "forecastOffice": "http://localhost:8080/offices/LWX",
+        "gridId": "LWX",
+        "gridX": 98,
+        "gridY": 67,
+        "forecast": "http://localhost:8080/gridpoints/LWX/98,67/forecast",
+        "forecastHourly": "http://localhost:8080/gridpoints/LWX/98,67/forecast/hourly",
+        "forecastGridData": "http://localhost:8080/gridpoints/LWX/98,67",
+        "observationStations": "http://localhost:8080/gridpoints/LWX/98,67/stations",
+        "relativeLocation": {
+          "type": "Feature",
+          "geometry": {
+            "type": "Point",
+            "coordinates": [
+              -77.0116912,
+              38.8037759
+            ]
+          },
+          "properties": {
+            "city": "Forest Heights",
+            "state": "MD",
+            "distance": {
+              "unitCode": "wmoUnit:m",
+              "value": 0
+            },
+            "bearing": {
+              "unitCode": "wmoUnit:degree_(angle)",
+              "value": 0
+            }
+          }
+        },
+        "forecastZone": "http://localhost:8080/zones/forecast/MDZ013",
+        "county": "http://localhost:8080/zones/county/MDC033",
+        "fireWeatherZone": "http://localhost:8080/zones/fire/MDZ013",
+        "timeZone": "America/New_York",
+        "radarStation": "KLWX",
+        "astronomicalData": {
+          "sunrise": "2026-12-14T07:18:27-05:00",
+          "sunset": "2026-12-14T16:47:01-05:00",
+          "transit": "2026-12-14T12:02:44-05:00",
+          "civilTwilightBegin": "2026-12-14T06:48:42-05:00",
+          "civilTwilightEnd": "2026-12-14T17:16:46-05:00",
+          "nauticalTwilightBegin": "2026-12-14T06:15:19-05:00",
+          "nauticalTwilightEnd": "2026-12-14T17:50:09-05:00",
+          "astronomicalTwilightBegin": "2026-12-14T05:42:56-05:00",
+          "astronomicalTwilightEnd": "2026-12-14T18:22:32-05:00"
+        },
+        "nwr": {
+          "transmitter": "WNG736",
+          "sameCode": "024033",
+          "areaBroadcast": "http://localhost:8080/radio/WNG736/broadcast",
+          "pointBroadcast": "http://localhost:8080/points/38.8,-77/radio"
+        }
+      }
+    }
+  },
+  "uuid": "b46f4c63-b330-4541-9ea0-01bdd321be11"
+}

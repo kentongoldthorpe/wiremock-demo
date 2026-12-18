@@ -1,0 +1,19 @@
+{
+  "name": "noaa",
+  "baseUrl": "https://api.weather.gov",
+  "baseUrlEnv": "NOAA_BASE_URL",
+  "captureHeaders": [],
+  "keepResponseHeaders": ["Content-Type"],
+  "secretEnv": [],
+  "endpoints": [
+    {
+      "id": "points",
+      "method": "GET",
+      "urlPathTemplate": "/points/{point}",
+      "pin": { "pathParameters": ["point"] },
+      "expectStatus": 200,
+      "responseSchema": "noaa/points.response.schema.json",
+      "set": []
+    }
+  ]
+}

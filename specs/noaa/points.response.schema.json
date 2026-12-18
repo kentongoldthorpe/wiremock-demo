@@ -1,0 +1,261 @@
+{
+  "type": "object",
+  "properties": {
+    "@context": {
+      "type": "array"
+    },
+    "id": {
+      "type": "string"
+    },
+    "type": {
+      "type": "string"
+    },
+    "geometry": {
+      "type": "object",
+      "properties": {
+        "type": {
+          "type": "string"
+        },
+        "coordinates": {
+          "type": "array",
+          "items": {
+            "type": "number"
+          }
+        }
+      },
+      "required": [
+        "coordinates",
+        "type"
+      ]
+    },
+    "properties": {
+      "type": "object",
+      "properties": {
+        "@id": {
+          "type": "string"
+        },
+        "@type": {
+          "type": "string"
+        },
+        "cwa": {
+          "type": "string"
+        },
+        "type": {
+          "type": "string"
+        },
+        "forecastOffice": {
+          "type": "string"
+        },
+        "gridId": {
+          "type": "string"
+        },
+        "gridX": {
+          "type": "number"
+        },
+        "gridY": {
+          "type": "number"
+        },
+        "forecast": {
+          "type": "string"
+        },
+        "forecastHourly": {
+          "type": "string"
+        },
+        "forecastGridData": {
+          "type": "string"
+        },
+        "observationStations": {
+          "type": "string"
+        },
+        "relativeLocation": {
+          "type": "object",
+          "properties": {
+            "type": {
+              "type": "string"
+            },
+            "geometry": {
+              "type": "object",
+              "properties": {
+                "type": {
+                  "type": "string"
+                },
+                "coordinates": {
+                  "type": "array",
+                  "items": {
+                    "type": "number"
+                  }
+                }
+              },
+              "required": [
+                "coordinates",
+                "type"
+              ]
+            },
+            "properties": {
+              "type": "object",
+              "properties": {
+                "city": {
+                  "type": "string"
+                },
+                "state": {
+                  "type": "string"
+                },
+                "distance": {
+                  "type": "object",
+                  "properties": {
+                    "unitCode": {
+                      "type": "string"
+                    },
+                    "value": {
+                      "type": "number"
+                    }
+                  },
+                  "required": [
+                    "unitCode",
+                    "value"
+                  ]
+                },
+                "bearing": {
+                  "type": "object",
+                  "properties": {
+                    "unitCode": {
+                      "type": "string"
+                    },
+                    "value": {
+                      "type": "number"
+                    }
+                  },
+                  "required": [
+                    "unitCode",
+                    "value"
+                  ]
+                }
+              },
+              "required": [
+                "bearing",
+                "city",
+                "distance",
+                "state"
+              ]
+            }
+          },
+          "required": [
+            "geometry",
+            "properties",
+            "type"
+          ]
+        },
+        "forecastZone": {
+          "type": "string"
+        },
+        "county": {
+          "type": "string"
+        },
+        "fireWeatherZone": {
+          "type": "string"
+        },
+        "timeZone": {
+          "type": "string"
+        },
+        "radarStation": {
+          "type": "string"
+        },
+        "astronomicalData": {
+          "type": "object",
+          "properties": {
+            "sunrise": {
+              "type": "string"
+            },
+            "sunset": {
+              "type": "string"
+            },
+            "transit": {
+              "type": "string"
+            },
+            "civilTwilightBegin": {
+              "type": "string"
+            },
+            "civilTwilightEnd": {
+              "type": "string"
+            },
+            "nauticalTwilightBegin": {
+              "type": "string"
+            },
+            "nauticalTwilightEnd": {
+              "type": "string"
+            },
+            "astronomicalTwilightBegin": {
+              "type": "string"
+            },
+            "astronomicalTwilightEnd": {
+              "type": "string"
+            }
+          },
+          "required": [
+            "astronomicalTwilightBegin",
+            "astronomicalTwilightEnd",
+            "civilTwilightBegin",
+            "civilTwilightEnd",
+            "nauticalTwilightBegin",
+            "nauticalTwilightEnd",
+            "sunrise",
+            "sunset",
+            "transit"
+          ]
+        },
+        "nwr": {
+          "type": "object",
+          "properties": {
+            "transmitter": {
+              "type": "string"
+            },
+            "sameCode": {
+              "type": "string"
+            },
+            "areaBroadcast": {
+              "type": "string"
+            },
+            "pointBroadcast": {
+              "type": "string"
+            }
+          },
+          "required": [
+            "areaBroadcast",
+            "pointBroadcast",
+            "sameCode",
+            "transmitter"
+          ]
+        }
+      },
+      "required": [
+        "@id",
+        "@type",
+        "astronomicalData",
+        "county",
+        "cwa",
+        "fireWeatherZone",
+        "forecast",
+        "forecastGridData",
+        "forecastHourly",
+        "forecastOffice",
+        "forecastZone",
+        "gridId",
+        "gridX",
+        "gridY",
+        "nwr",
+        "observationStations",
+        "radarStation",
+        "relativeLocation",
+        "timeZone",
+        "type"
+      ]
+    }
+  },
+  "required": [
+    "@context",
+    "geometry",
+    "id",
+    "properties",
+    "type"
+  ]
+}

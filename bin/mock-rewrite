@@ -1,0 +1,55 @@
+#!/bin/bash
+# mock-rewrite <spec> < mappings.json > mappings.json
+# Request side: match on the shell (path template, query parameter names,
+# body schema) plus the values the spec pins.
+# Response side: point the real base URL at the mock, apply the spec's "set"
+# rules and keep only the listed response headers.
+set -u
+spec="${1:?usage: mock-rewrite <spec>}"
+here="$(cd "$(dirname "$0")/.." && pwd)"
+mock="${MOCK_URL:-http://localhost:8080}"
+
+jq -L "$here/lib" --slurpfile spec "$spec" --arg mock "$mock" '
+  include "schema"; include "spec";
+  $spec[0] as $api
+  | (($api.keepResponseHeaders // ["Content-Type"]) | map(ascii_downcase)) as $keep
+
+  | def loosen($e):
+      ($e.pin // {}) as $pin
+      | (request_path | capture($e.urlPathTemplate | template_regex)) as $segments
+      | (request_path) as $path
+      | del(.url, .urlPath, .urlPattern, .urlPathPattern)
+      | .urlPathTemplate = $e.urlPathTemplate
+      | (($pin.pathParameters // []) | map({key: ., value: {equalTo: $segments[.]}}) | from_entries) as $pinned
+      | if ($pinned | length) > 0 then .pathParameters = $pinned else . end
+      | if .queryParameters then
+          .queryParameters |= with_entries(
+            .key as $k
+            | if ($pin.queryParameters // []) | index($k) then . else .value = {matches: ".*"} end)
+        else . end
+      | if (.bodyPatterns // [] | length) > 0 and .bodyPatterns[0].equalToJson != null then
+          (.bodyPatterns[0].equalToJson | json_body) as $body
+          | .bodyPatterns =
+              [{matchesJsonSchema: ($body | infer | tojson), schemaVersion: "V202012"}]
+              + (($pin.body // []) | map(. as $p | {matchesJsonPath: {
+                    expression: $p,
+                    equalTo: ($body | getpath($p | dotted) | if type == "string" then . else tojson end)}}))
+        else . end;
+
+    def scrub($e):
+      (.body // .jsonBody | json_body) as $json
+      | if $json == null then . else
+          del(.body)
+          | .jsonBody = ($json
+              | walk(if type == "string" then split($api.baseUrl) | join($mock) else . end)
+              | reduce ($e.set // [])[] as $rule (.; setpath($rule.path | dotted; $rule.to)))
+        end
+      | .headers = ((.headers // {}) | with_entries(select(.key | ascii_downcase | IN($keep[]))));
+
+  .mappings |= map(
+    endpoint_for($api) as $e
+    | if $e == null then . else
+        .name = ([$api.name, $e.id, .request.method, (.request | request_path)] | join(" "))
+        | .request |= loosen($e)
+        | .response |= scrub($e)
+      end)'

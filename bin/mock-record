@@ -1,0 +1,24 @@
+#!/bin/bash
+# mock-record start <spec> | mock-record stop
+# start: WireMock begins proxying to the spec's baseUrl and recording.
+# stop:  recording ends; the recorded mappings are written to stdout.
+set -u
+mock="${MOCK_URL:-http://localhost:8080}"
+
+case "${1:-}" in
+  start)
+    spec="${2:?usage: mock-record start <spec>}"
+    jq '{targetBaseUrl: .baseUrl,
+         captureHeaders: ((.captureHeaders // []) | map({key: ., value: {}}) | from_entries),
+         persist: false,
+         repeatsAsScenarios: false}' "$spec" \
+      | curl -sS --fail-with-body -X POST "$mock/__admin/recordings/start" -d @- >&2
+    ;;
+  stop)
+    curl -sS --fail-with-body -X POST "$mock/__admin/recordings/stop"
+    ;;
+  *)
+    echo "usage: mock-record start <spec> | mock-record stop" >&2
+    exit 1
+    ;;
+esac

@@ -1,0 +1,17 @@
+#!/bin/bash
+# mock-guard <spec> < mappings.json > mappings.json
+# Exits 1 if the value of any environment variable named in the spec's
+# secretEnv list appears anywhere in the recording.
+set -u
+spec="${1:?usage: mock-guard <spec>}"
+input="$(cat)"
+leaked=0
+while read -r name; do
+  value="${!name:-}"
+  if [ -n "$value" ] && grep -qF -- "$value" <<<"$input"; then
+    echo "mock-guard: the value of \$$name appears in the recording" >&2
+    leaked=1
+  fi
+done < <(jq -r '(.secretEnv // [])[]' "$spec")
+[ "$leaked" -eq 0 ] || exit 1
+printf '%s\n' "$input"
