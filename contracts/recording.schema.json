@@ -1,0 +1,98 @@
+{
+  "type": "object",
+  "properties": {
+    "exchanges": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "request": {
+            "type": "object",
+            "properties": {
+              "method": {
+                "type": "string"
+              },
+              "path": {
+                "type": "string"
+              },
+              "query": {
+                "type": "object",
+                "additionalProperties": {
+                  "type": "array",
+                  "items": {
+                    "type": "string"
+                  }
+                }
+              },
+              "headers": {
+                "type": "object",
+                "additionalProperties": {
+                  "type": "string"
+                }
+              },
+              "body": {
+                "type": "object",
+                "properties": {
+                  "json": {},
+                  "text": {
+                    "type": "string"
+                  }
+                },
+                "additionalProperties": false,
+                "minProperties": 1,
+                "maxProperties": 1,
+                "description": "Exactly one of json (a parsed JSON value) or text."
+              }
+            },
+            "additionalProperties": false,
+            "required": [
+              "method",
+              "path"
+            ]
+          },
+          "response": {
+            "type": "object",
+            "properties": {
+              "status": {
+                "type": "integer"
+              },
+              "headers": {
+                "type": "object",
+                "additionalProperties": {
+                  "type": "string"
+                }
+              },
+              "body": {
+                "type": "object",
+                "properties": {
+                  "json": {},
+                  "text": {
+                    "type": "string"
+                  }
+                },
+                "additionalProperties": false,
+                "minProperties": 1,
+                "maxProperties": 1,
+                "description": "Exactly one of json (a parsed JSON value) or text."
+              }
+            },
+            "additionalProperties": false,
+            "required": [
+              "status"
+            ]
+          }
+        },
+        "additionalProperties": false,
+        "required": [
+          "request",
+          "response"
+        ]
+      }
+    }
+  },
+  "additionalProperties": false,
+  "required": [
+    "exchanges"
+  ],
+  "title": "Recording"
+}

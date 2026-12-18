@@ -1,0 +1,361 @@
+{
+  "stage": "check",
+  "cases": [
+    {
+      "name": "fits",
+      "schema": {
+        "type": "object",
+        "properties": {
+          "a": {
+            "type": "number"
+          },
+          "b": {
+            "type": "object",
+            "properties": {
+              "c": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "c"
+            ]
+          }
+        },
+        "required": [
+          "a",
+          "b"
+        ]
+      },
+      "input": {
+        "a": 1,
+        "b": {
+          "c": "x"
+        },
+        "extra": true
+      },
+      "expect": {
+        "problems": []
+      }
+    },
+    {
+      "name": "missing and wrong type",
+      "schema": {
+        "type": "object",
+        "properties": {
+          "a": {
+            "type": "number"
+          },
+          "b": {
+            "type": "object",
+            "properties": {
+              "c": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "c"
+            ]
+          }
+        },
+        "required": [
+          "a",
+          "b"
+        ]
+      },
+      "input": {
+        "a": "1",
+        "b": {}
+      },
+      "expect": {
+        "problems": [
+          {
+            "code": "wrong-type",
+            "at": "$.a"
+          },
+          {
+            "code": "missing",
+            "at": "$.b.c"
+          }
+        ]
+      }
+    },
+    {
+      "name": "missing at the root",
+      "schema": {
+        "type": "object",
+        "properties": {
+          "a": {
+            "type": "number"
+          },
+          "b": {
+            "type": "object",
+            "properties": {
+              "c": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "c"
+            ]
+          }
+        },
+        "required": [
+          "a",
+          "b"
+        ]
+      },
+      "input": {
+        "a": 1
+      },
+      "expect": {
+        "problems": [
+          {
+            "code": "missing",
+            "at": "$.b"
+          }
+        ]
+      }
+    },
+    {
+      "name": "array items are checked by index",
+      "schema": {
+        "type": "array",
+        "items": {
+          "type": "string"
+        }
+      },
+      "input": [
+        "a",
+        2,
+        "c",
+        null
+      ],
+      "expect": {
+        "problems": [
+          {
+            "code": "wrong-type",
+            "at": "$[1]"
+          },
+          {
+            "code": "wrong-type",
+            "at": "$[3]"
+          }
+        ]
+      }
+    },
+    {
+      "name": "a boolean is not a number",
+      "schema": {
+        "type": "number"
+      },
+      "input": true,
+      "expect": {
+        "problems": [
+          {
+            "code": "wrong-type",
+            "at": "$"
+          }
+        ]
+      }
+    },
+    {
+      "name": "integer accepts whole numbers only",
+      "schema": {
+        "type": "array",
+        "items": {
+          "type": "integer"
+        }
+      },
+      "input": [
+        3,
+        3.0,
+        3.5
+      ],
+      "expect": {
+        "problems": [
+          {
+            "code": "wrong-type",
+            "at": "$[2]"
+          }
+        ]
+      }
+    },
+    {
+      "name": "type may be a list",
+      "schema": {
+        "type": [
+          "string",
+          "null"
+        ]
+      },
+      "input": null,
+      "expect": {
+        "problems": []
+      }
+    },
+    {
+      "name": "empty schema accepts anything",
+      "schema": {},
+      "input": [
+        1,
+        "a",
+        null
+      ],
+      "expect": {
+        "problems": []
+      }
+    },
+    {
+      "name": "additionalProperties false",
+      "schema": {
+        "type": "object",
+        "properties": {
+          "a": {}
+        },
+        "additionalProperties": false
+      },
+      "input": {
+        "a": 1,
+        "b": 2
+      },
+      "expect": {
+        "problems": [
+          {
+            "code": "unexpected-property",
+            "at": "$.b"
+          }
+        ]
+      }
+    },
+    {
+      "name": "additionalProperties schema applies to unlisted members",
+      "schema": {
+        "type": "object",
+        "properties": {
+          "a": {}
+        },
+        "additionalProperties": {
+          "type": "string"
+        }
+      },
+      "input": {
+        "a": 1,
+        "b": "x",
+        "c": 3
+      },
+      "expect": {
+        "problems": [
+          {
+            "code": "wrong-type",
+            "at": "$.c"
+          }
+        ]
+      }
+    },
+    {
+      "name": "enum",
+      "schema": {
+        "enum": [
+          "GET",
+          1,
+          null
+        ]
+      },
+      "input": "POST",
+      "expect": {
+        "problems": [
+          {
+            "code": "not-in-enum",
+            "at": "$"
+          }
+        ]
+      }
+    },
+    {
+      "name": "enum does not confuse true with 1",
+      "schema": {
+        "enum": [
+          1
+        ]
+      },
+      "input": true,
+      "expect": {
+        "problems": [
+          {
+            "code": "not-in-enum",
+            "at": "$"
+          }
+        ]
+      }
+    },
+    {
+      "name": "property count",
+      "schema": {
+        "type": "object",
+        "minProperties": 1,
+        "maxProperties": 1
+      },
+      "input": {
+        "a": 1,
+        "b": 2
+      },
+      "expect": {
+        "problems": [
+          {
+            "code": "property-count",
+            "at": "$"
+          }
+        ]
+      }
+    },
+    {
+      "name": "annotations are allowed",
+      "schema": {
+        "title": "t",
+        "description": "d",
+        "type": "string"
+      },
+      "input": "x",
+      "expect": {
+        "problems": []
+      }
+    },
+    {
+      "name": "unknown keyword is refused, not ignored",
+      "schema": {
+        "type": "object",
+        "properties": {
+          "a": {
+            "pattern": "^x"
+          }
+        }
+      },
+      "input": {
+        "a": "y"
+      },
+      "expect": {
+        "problems": [
+          {
+            "code": "unsupported-keyword",
+            "at": "$.properties.a.pattern"
+          }
+        ]
+      }
+    },
+    {
+      "name": "malformed keyword",
+      "schema": {
+        "type": "text"
+      },
+      "input": "x",
+      "expect": {
+        "problems": [
+          {
+            "code": "invalid-schema",
+            "at": "$.type"
+          }
+        ]
+      }
+    }
+  ]
+}

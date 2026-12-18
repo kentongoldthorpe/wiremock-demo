@@ -1,0 +1,461 @@
+{
+  "stage": "guard",
+  "spec": {
+    "name": "shop",
+    "baseUrl": "https://api.example.test",
+    "secretEnv": [
+      "SHOP_KEY"
+    ],
+    "endpoints": [
+      {
+        "id": "item",
+        "method": "GET",
+        "pathTemplate": "/items/{id}",
+        "pin": {
+          "pathParameters": [
+            "id"
+          ]
+        },
+        "expectStatus": 200,
+        "responseSchema": {
+          "type": "object",
+          "properties": {
+            "id": {
+              "type": "string"
+            },
+            "price": {
+              "type": "number"
+            }
+          },
+          "required": [
+            "id",
+            "price"
+          ]
+        }
+      },
+      {
+        "id": "orders",
+        "method": "POST",
+        "pathTemplate": "/orders",
+        "pin": {
+          "queryParameters": [
+            "src"
+          ],
+          "body": [
+            "$.type"
+          ]
+        },
+        "expectStatus": 201,
+        "set": [
+          {
+            "path": "$.created",
+            "to": "2026-01-01T00:00:00Z"
+          }
+        ]
+      }
+    ]
+  },
+  "cases": [
+    {
+      "name": "secret absent",
+      "environment": {
+        "SHOP_KEY": "s3cret"
+      },
+      "input": {
+        "exchanges": [
+          {
+            "request": {
+              "method": "GET",
+              "path": "/items/7"
+            },
+            "response": {
+              "status": 200,
+              "headers": {
+                "content-type": "application/json",
+                "Date": "today"
+              },
+              "body": {
+                "json": {
+                  "id": "7",
+                  "price": 2
+                }
+              }
+            }
+          },
+          {
+            "request": {
+              "method": "POST",
+              "path": "/orders",
+              "query": {
+                "src": [
+                  "web"
+                ],
+                "n": [
+                  "2"
+                ]
+              },
+              "headers": {
+                "Accept": "application/json"
+              },
+              "body": {
+                "json": {
+                  "type": "buy",
+                  "qty": 3,
+                  "items": [
+                    {
+                      "sku": "a"
+                    }
+                  ]
+                }
+              }
+            },
+            "response": {
+              "status": 201,
+              "headers": {
+                "Content-Type": "application/json"
+              },
+              "body": {
+                "json": {
+                  "created": "2026-12-18T10:00:00Z",
+                  "link": "https://api.example.test/orders/1"
+                }
+              }
+            }
+          }
+        ]
+      },
+      "expect": {
+        "passes": true
+      }
+    },
+    {
+      "name": "secret unset",
+      "environment": {},
+      "input": {
+        "exchanges": [
+          {
+            "request": {
+              "method": "GET",
+              "path": "/items/7"
+            },
+            "response": {
+              "status": 200,
+              "headers": {
+                "content-type": "application/json",
+                "Date": "today"
+              },
+              "body": {
+                "json": {
+                  "id": "7",
+                  "price": 2
+                }
+              }
+            }
+          },
+          {
+            "request": {
+              "method": "POST",
+              "path": "/orders",
+              "query": {
+                "src": [
+                  "web"
+                ],
+                "n": [
+                  "2"
+                ]
+              },
+              "headers": {
+                "Accept": "application/json"
+              },
+              "body": {
+                "json": {
+                  "type": "buy",
+                  "qty": 3,
+                  "items": [
+                    {
+                      "sku": "a"
+                    }
+                  ]
+                }
+              }
+            },
+            "response": {
+              "status": 201,
+              "headers": {
+                "Content-Type": "application/json"
+              },
+              "body": {
+                "json": {
+                  "created": "2026-12-18T10:00:00Z",
+                  "link": "https://api.example.test/orders/1"
+                }
+              }
+            }
+          }
+        ]
+      },
+      "expect": {
+        "passes": true
+      }
+    },
+    {
+      "name": "empty secret is ignored",
+      "environment": {
+        "SHOP_KEY": ""
+      },
+      "input": {
+        "exchanges": [
+          {
+            "request": {
+              "method": "GET",
+              "path": "/items/7"
+            },
+            "response": {
+              "status": 200,
+              "headers": {
+                "content-type": "application/json",
+                "Date": "today"
+              },
+              "body": {
+                "json": {
+                  "id": "7",
+                  "price": 2
+                }
+              }
+            }
+          },
+          {
+            "request": {
+              "method": "POST",
+              "path": "/orders",
+              "query": {
+                "src": [
+                  "web"
+                ],
+                "n": [
+                  "2"
+                ]
+              },
+              "headers": {
+                "Accept": "application/json"
+              },
+              "body": {
+                "json": {
+                  "type": "buy",
+                  "qty": 3,
+                  "items": [
+                    {
+                      "sku": "a"
+                    }
+                  ]
+                }
+              }
+            },
+            "response": {
+              "status": 201,
+              "headers": {
+                "Content-Type": "application/json"
+              },
+              "body": {
+                "json": {
+                  "created": "2026-12-18T10:00:00Z",
+                  "link": "https://api.example.test/orders/1"
+                }
+              }
+            }
+          }
+        ]
+      },
+      "expect": {
+        "passes": true
+      }
+    },
+    {
+      "name": "variables the spec does not name are ignored",
+      "environment": {
+        "OTHER": "orders/1"
+      },
+      "input": {
+        "exchanges": [
+          {
+            "request": {
+              "method": "POST",
+              "path": "/orders",
+              "query": {
+                "src": [
+                  "web"
+                ],
+                "n": [
+                  "2"
+                ]
+              },
+              "headers": {
+                "Accept": "application/json"
+              },
+              "body": {
+                "json": {
+                  "type": "buy",
+                  "qty": 3,
+                  "items": [
+                    {
+                      "sku": "a"
+                    }
+                  ]
+                }
+              }
+            },
+            "response": {
+              "status": 201,
+              "headers": {
+                "Content-Type": "application/json"
+              },
+              "body": {
+                "json": {
+                  "created": "2026-12-18T10:00:00Z",
+                  "link": "https://api.example.test/orders/1"
+                }
+              }
+            }
+          }
+        ]
+      },
+      "expect": {
+        "passes": true
+      }
+    },
+    {
+      "name": "secret inside a response string",
+      "environment": {
+        "SHOP_KEY": "orders/1"
+      },
+      "input": {
+        "exchanges": [
+          {
+            "request": {
+              "method": "POST",
+              "path": "/orders",
+              "query": {
+                "src": [
+                  "web"
+                ],
+                "n": [
+                  "2"
+                ]
+              },
+              "headers": {
+                "Accept": "application/json"
+              },
+              "body": {
+                "json": {
+                  "type": "buy",
+                  "qty": 3,
+                  "items": [
+                    {
+                      "sku": "a"
+                    }
+                  ]
+                }
+              }
+            },
+            "response": {
+              "status": 201,
+              "headers": {
+                "Content-Type": "application/json"
+              },
+              "body": {
+                "json": {
+                  "created": "2026-12-18T10:00:00Z",
+                  "link": "https://api.example.test/orders/1"
+                }
+              }
+            }
+          }
+        ]
+      },
+      "expect": {
+        "problems": [
+          {
+            "code": "secret-leaked",
+            "name": "SHOP_KEY"
+          }
+        ]
+      }
+    },
+    {
+      "name": "secret in a request header",
+      "environment": {
+        "SHOP_KEY": "tok"
+      },
+      "input": {
+        "exchanges": [
+          {
+            "request": {
+              "method": "GET",
+              "path": "/items/7",
+              "headers": {
+                "Authorization": "Bearer tok"
+              }
+            },
+            "response": {
+              "status": 200,
+              "headers": {
+                "content-type": "application/json",
+                "Date": "today"
+              },
+              "body": {
+                "json": {
+                  "id": "7",
+                  "price": 2
+                }
+              }
+            }
+          }
+        ]
+      },
+      "expect": {
+        "problems": [
+          {
+            "code": "secret-leaked",
+            "name": "SHOP_KEY"
+          }
+        ]
+      }
+    },
+    {
+      "name": "secret as an object key",
+      "environment": {
+        "SHOP_KEY": "tok"
+      },
+      "input": {
+        "exchanges": [
+          {
+            "request": {
+              "method": "GET",
+              "path": "/items/7"
+            },
+            "response": {
+              "status": 200,
+              "headers": {
+                "content-type": "application/json",
+                "Date": "today"
+              },
+              "body": {
+                "json": {
+                  "tok": 1
+                }
+              }
+            }
+          }
+        ]
+      },
+      "expect": {
+        "problems": [
+          {
+            "code": "secret-leaked",
+            "name": "SHOP_KEY"
+          }
+        ]
+      }
+    }
+  ]
+}

@@ -1,0 +1,118 @@
+{
+  "type": "object",
+  "properties": {
+    "stubs": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string"
+          },
+          "match": {
+            "type": "object",
+            "properties": {
+              "method": {
+                "type": "string"
+              },
+              "pathTemplate": {
+                "type": "string"
+              },
+              "pathParameters": {
+                "type": "object",
+                "additionalProperties": {
+                  "type": "string"
+                }
+              },
+              "query": {
+                "type": "object",
+                "additionalProperties": {
+                  "type": "object",
+                  "properties": {
+                    "equalTo": {
+                      "type": "array",
+                      "items": {
+                        "type": "string"
+                      }
+                    },
+                    "present": {
+                      "type": "boolean",
+                      "enum": [
+                        true
+                      ]
+                    }
+                  },
+                  "additionalProperties": false,
+                  "minProperties": 1,
+                  "maxProperties": 1
+                }
+              },
+              "headers": {
+                "type": "object",
+                "additionalProperties": {
+                  "type": "string"
+                }
+              },
+              "bodyText": {
+                "type": "string"
+              },
+              "bodySchema": {
+                "type": "object"
+              },
+              "bodyValues": {
+                "type": "object"
+              }
+            },
+            "additionalProperties": false,
+            "required": [
+              "method",
+              "pathTemplate"
+            ]
+          },
+          "respond": {
+            "type": "object",
+            "properties": {
+              "status": {
+                "type": "integer"
+              },
+              "headers": {
+                "type": "object",
+                "additionalProperties": {
+                  "type": "string"
+                }
+              },
+              "body": {
+                "type": "object",
+                "properties": {
+                  "json": {},
+                  "text": {
+                    "type": "string"
+                  }
+                },
+                "additionalProperties": false,
+                "minProperties": 1,
+                "maxProperties": 1,
+                "description": "Exactly one of json (a parsed JSON value) or text."
+              }
+            },
+            "additionalProperties": false,
+            "required": [
+              "status"
+            ]
+          }
+        },
+        "additionalProperties": false,
+        "required": [
+          "name",
+          "match",
+          "respond"
+        ]
+      }
+    }
+  },
+  "additionalProperties": false,
+  "required": [
+    "stubs"
+  ],
+  "title": "Stubs"
+}

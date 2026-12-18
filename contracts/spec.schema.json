@@ -1,0 +1,130 @@
+{
+  "type": "object",
+  "properties": {
+    "name": {
+      "type": "string",
+      "description": "Short name of the API; prefixes every stub name."
+    },
+    "baseUrl": {
+      "type": "string",
+      "description": "The real API. Rewritten to the mock's URL in response bodies."
+    },
+    "baseUrlEnv": {
+      "type": "string",
+      "description": "Environment variable the client reads its base URL from. Needed by run only."
+    },
+    "captureHeaders": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      },
+      "description": "Request headers to record; a stub matches each exactly."
+    },
+    "keepResponseHeaders": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      },
+      "description": "Response headers a stub replays. Default: Content-Type."
+    },
+    "secretEnv": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      },
+      "description": "Names of environment variables whose values must not appear in a recording."
+    },
+    "endpoints": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "method": {
+            "type": "string",
+            "enum": [
+              "GET",
+              "POST",
+              "PUT",
+              "PATCH",
+              "DELETE",
+              "HEAD",
+              "OPTIONS"
+            ]
+          },
+          "pathTemplate": {
+            "type": "string",
+            "description": "A path with {name} segments, such as /points/{point}."
+          },
+          "pin": {
+            "type": "object",
+            "properties": {
+              "pathParameters": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                }
+              },
+              "queryParameters": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                }
+              },
+              "body": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                }
+              }
+            },
+            "additionalProperties": false,
+            "description": "Values a stub must match exactly, taken from the recording."
+          },
+          "expectStatus": {
+            "type": "integer"
+          },
+          "responseSchema": {
+            "type": [
+              "string",
+              "object"
+            ],
+            "description": "A schema in the dialect, or in a spec file a path to one."
+          },
+          "set": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "path": {
+                  "type": "string"
+                },
+                "to": {}
+              },
+              "additionalProperties": false,
+              "required": [
+                "path",
+                "to"
+              ]
+            }
+          }
+        },
+        "additionalProperties": false,
+        "required": [
+          "id",
+          "method",
+          "pathTemplate"
+        ]
+      }
+    }
+  },
+  "additionalProperties": false,
+  "required": [
+    "name",
+    "baseUrl",
+    "endpoints"
+  ],
+  "title": "Spec"
+}

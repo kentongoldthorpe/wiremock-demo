@@ -1,0 +1,1118 @@
+{
+  "stage": "rewrite",
+  "spec": {
+    "name": "shop",
+    "baseUrl": "https://api.example.test",
+    "secretEnv": [
+      "SHOP_KEY"
+    ],
+    "endpoints": [
+      {
+        "id": "item",
+        "method": "GET",
+        "pathTemplate": "/items/{id}",
+        "pin": {
+          "pathParameters": [
+            "id"
+          ]
+        },
+        "expectStatus": 200,
+        "responseSchema": {
+          "type": "object",
+          "properties": {
+            "id": {
+              "type": "string"
+            },
+            "price": {
+              "type": "number"
+            }
+          },
+          "required": [
+            "id",
+            "price"
+          ]
+        }
+      },
+      {
+        "id": "orders",
+        "method": "POST",
+        "pathTemplate": "/orders",
+        "pin": {
+          "queryParameters": [
+            "src"
+          ],
+          "body": [
+            "$.type"
+          ]
+        },
+        "expectStatus": 201,
+        "set": [
+          {
+            "path": "$.created",
+            "to": "2026-01-01T00:00:00Z"
+          }
+        ]
+      }
+    ]
+  },
+  "cases": [
+    {
+      "name": "path becomes a template with the pinned segment",
+      "mockUrl": "http://mock:8080",
+      "input": {
+        "exchanges": [
+          {
+            "request": {
+              "method": "GET",
+              "path": "/items/7"
+            },
+            "response": {
+              "status": 200,
+              "headers": {
+                "content-type": "application/json",
+                "Date": "today"
+              },
+              "body": {
+                "json": {
+                  "id": "7",
+                  "price": 2
+                }
+              }
+            }
+          }
+        ]
+      },
+      "expect": {
+        "output": {
+          "stubs": [
+            {
+              "name": "shop item GET /items/7",
+              "match": {
+                "method": "GET",
+                "pathTemplate": "/items/{id}",
+                "pathParameters": {
+                  "id": "7"
+                }
+              },
+              "respond": {
+                "status": 200,
+                "headers": {
+                  "content-type": "application/json"
+                },
+                "body": {
+                  "json": {
+                    "id": "7",
+                    "price": 2
+                  }
+                }
+              }
+            }
+          ]
+        }
+      }
+    },
+    {
+      "name": "query, headers and body: shell plus pinned values; response scrubbed",
+      "mockUrl": "http://mock:8080",
+      "input": {
+        "exchanges": [
+          {
+            "request": {
+              "method": "POST",
+              "path": "/orders",
+              "query": {
+                "src": [
+                  "web"
+                ],
+                "n": [
+                  "2"
+                ]
+              },
+              "headers": {
+                "Accept": "application/json"
+              },
+              "body": {
+                "json": {
+                  "type": "buy",
+                  "qty": 3,
+                  "items": [
+                    {
+                      "sku": "a"
+                    }
+                  ]
+                }
+              }
+            },
+            "response": {
+              "status": 201,
+              "headers": {
+                "Content-Type": "application/json"
+              },
+              "body": {
+                "json": {
+                  "created": "2026-12-18T10:00:00Z",
+                  "link": "https://api.example.test/orders/1"
+                }
+              }
+            }
+          }
+        ]
+      },
+      "expect": {
+        "output": {
+          "stubs": [
+            {
+              "name": "shop orders POST /orders",
+              "match": {
+                "method": "POST",
+                "pathTemplate": "/orders",
+                "query": {
+                  "src": {
+                    "equalTo": [
+                      "web"
+                    ]
+                  },
+                  "n": {
+                    "present": true
+                  }
+                },
+                "headers": {
+                  "Accept": "application/json"
+                },
+                "bodySchema": {
+                  "type": "object",
+                  "required": [
+                    "items",
+                    "qty",
+                    "type"
+                  ],
+                  "properties": {
+                    "type": {
+                      "type": "string"
+                    },
+                    "qty": {
+                      "type": "number"
+                    },
+                    "items": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "required": [
+                          "sku"
+                        ],
+                        "properties": {
+                          "sku": {
+                            "type": "string"
+                          }
+                        }
+                      }
+                    }
+                  }
+                },
+                "bodyValues": {
+                  "$.type": "buy"
+                }
+              },
+              "respond": {
+                "status": 201,
+                "headers": {
+                  "Content-Type": "application/json"
+                },
+                "body": {
+                  "json": {
+                    "created": "2026-01-01T00:00:00Z",
+                    "link": "http://mock:8080/orders/1"
+                  }
+                }
+              }
+            }
+          ]
+        }
+      }
+    },
+    {
+      "name": "one stub per exchange, in order",
+      "mockUrl": "http://mock:8080",
+      "input": {
+        "exchanges": [
+          {
+            "request": {
+              "method": "POST",
+              "path": "/orders",
+              "query": {
+                "src": [
+                  "web"
+                ],
+                "n": [
+                  "2"
+                ]
+              },
+              "headers": {
+                "Accept": "application/json"
+              },
+              "body": {
+                "json": {
+                  "type": "buy",
+                  "qty": 3,
+                  "items": [
+                    {
+                      "sku": "a"
+                    }
+                  ]
+                }
+              }
+            },
+            "response": {
+              "status": 201,
+              "headers": {
+                "Content-Type": "application/json"
+              },
+              "body": {
+                "json": {
+                  "created": "2026-12-18T10:00:00Z",
+                  "link": "https://api.example.test/orders/1"
+                }
+              }
+            }
+          },
+          {
+            "request": {
+              "method": "GET",
+              "path": "/items/7"
+            },
+            "response": {
+              "status": 200,
+              "headers": {
+                "content-type": "application/json",
+                "Date": "today"
+              },
+              "body": {
+                "json": {
+                  "id": "7",
+                  "price": 2
+                }
+              }
+            }
+          }
+        ]
+      },
+      "expect": {
+        "output": {
+          "stubs": [
+            {
+              "name": "shop orders POST /orders",
+              "match": {
+                "method": "POST",
+                "pathTemplate": "/orders",
+                "query": {
+                  "src": {
+                    "equalTo": [
+                      "web"
+                    ]
+                  },
+                  "n": {
+                    "present": true
+                  }
+                },
+                "headers": {
+                  "Accept": "application/json"
+                },
+                "bodySchema": {
+                  "type": "object",
+                  "required": [
+                    "items",
+                    "qty",
+                    "type"
+                  ],
+                  "properties": {
+                    "type": {
+                      "type": "string"
+                    },
+                    "qty": {
+                      "type": "number"
+                    },
+                    "items": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "required": [
+                          "sku"
+                        ],
+                        "properties": {
+                          "sku": {
+                            "type": "string"
+                          }
+                        }
+                      }
+                    }
+                  }
+                },
+                "bodyValues": {
+                  "$.type": "buy"
+                }
+              },
+              "respond": {
+                "status": 201,
+                "headers": {
+                  "Content-Type": "application/json"
+                },
+                "body": {
+                  "json": {
+                    "created": "2026-01-01T00:00:00Z",
+                    "link": "http://mock:8080/orders/1"
+                  }
+                }
+              }
+            },
+            {
+              "name": "shop item GET /items/7",
+              "match": {
+                "method": "GET",
+                "pathTemplate": "/items/{id}",
+                "pathParameters": {
+                  "id": "7"
+                }
+              },
+              "respond": {
+                "status": 200,
+                "headers": {
+                  "content-type": "application/json"
+                },
+                "body": {
+                  "json": {
+                    "id": "7",
+                    "price": 2
+                  }
+                }
+              }
+            }
+          ]
+        }
+      }
+    },
+    {
+      "name": "nothing pinned: shell only",
+      "spec": {
+        "name": "shop",
+        "baseUrl": "https://api.example.test",
+        "secretEnv": [
+          "SHOP_KEY"
+        ],
+        "endpoints": [
+          {
+            "id": "any",
+            "method": "POST",
+            "pathTemplate": "/orders"
+          }
+        ]
+      },
+      "mockUrl": "http://mock:8080",
+      "input": {
+        "exchanges": [
+          {
+            "request": {
+              "method": "POST",
+              "path": "/orders",
+              "query": {
+                "src": [
+                  "web"
+                ],
+                "n": [
+                  "2"
+                ]
+              },
+              "body": {
+                "json": {
+                  "type": "buy",
+                  "qty": 3,
+                  "items": [
+                    {
+                      "sku": "a"
+                    }
+                  ]
+                }
+              }
+            },
+            "response": {
+              "status": 201,
+              "body": {
+                "json": {
+                  "created": "2026-12-18T10:00:00Z",
+                  "link": "https://api.example.test/orders/1"
+                }
+              }
+            }
+          }
+        ]
+      },
+      "expect": {
+        "output": {
+          "stubs": [
+            {
+              "name": "shop any POST /orders",
+              "match": {
+                "method": "POST",
+                "pathTemplate": "/orders",
+                "query": {
+                  "src": {
+                    "present": true
+                  },
+                  "n": {
+                    "present": true
+                  }
+                },
+                "bodySchema": {
+                  "type": "object",
+                  "required": [
+                    "items",
+                    "qty",
+                    "type"
+                  ],
+                  "properties": {
+                    "type": {
+                      "type": "string"
+                    },
+                    "qty": {
+                      "type": "number"
+                    },
+                    "items": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "required": [
+                          "sku"
+                        ],
+                        "properties": {
+                          "sku": {
+                            "type": "string"
+                          }
+                        }
+                      }
+                    }
+                  }
+                }
+              },
+              "respond": {
+                "status": 201,
+                "body": {
+                  "json": {
+                    "created": "2026-12-18T10:00:00Z",
+                    "link": "http://mock:8080/orders/1"
+                  }
+                }
+              }
+            }
+          ]
+        }
+      }
+    },
+    {
+      "name": "keepResponseHeaders is case-insensitive and keeps the recorded spelling",
+      "spec": {
+        "name": "shop",
+        "baseUrl": "https://api.example.test",
+        "secretEnv": [
+          "SHOP_KEY"
+        ],
+        "endpoints": [
+          {
+            "id": "item",
+            "method": "GET",
+            "pathTemplate": "/items/{id}",
+            "pin": {
+              "pathParameters": [
+                "id"
+              ]
+            },
+            "expectStatus": 200,
+            "responseSchema": {
+              "type": "object",
+              "properties": {
+                "id": {
+                  "type": "string"
+                },
+                "price": {
+                  "type": "number"
+                }
+              },
+              "required": [
+                "id",
+                "price"
+              ]
+            }
+          },
+          {
+            "id": "orders",
+            "method": "POST",
+            "pathTemplate": "/orders",
+            "pin": {
+              "queryParameters": [
+                "src"
+              ],
+              "body": [
+                "$.type"
+              ]
+            },
+            "expectStatus": 201,
+            "set": [
+              {
+                "path": "$.created",
+                "to": "2026-01-01T00:00:00Z"
+              }
+            ]
+          }
+        ],
+        "keepResponseHeaders": [
+          "DATE"
+        ]
+      },
+      "mockUrl": "http://mock:8080",
+      "input": {
+        "exchanges": [
+          {
+            "request": {
+              "method": "GET",
+              "path": "/items/7"
+            },
+            "response": {
+              "status": 200,
+              "headers": {
+                "content-type": "application/json",
+                "Date": "today"
+              },
+              "body": {
+                "json": {
+                  "id": "7",
+                  "price": 2
+                }
+              }
+            }
+          }
+        ]
+      },
+      "expect": {
+        "output": {
+          "stubs": [
+            {
+              "name": "shop item GET /items/7",
+              "match": {
+                "method": "GET",
+                "pathTemplate": "/items/{id}",
+                "pathParameters": {
+                  "id": "7"
+                }
+              },
+              "respond": {
+                "status": 200,
+                "headers": {
+                  "Date": "today"
+                },
+                "body": {
+                  "json": {
+                    "id": "7",
+                    "price": 2
+                  }
+                }
+              }
+            }
+          ]
+        }
+      }
+    },
+    {
+      "name": "base URL is replaced in nested strings but not in keys",
+      "spec": {
+        "name": "shop",
+        "baseUrl": "https://api.example.test",
+        "secretEnv": [
+          "SHOP_KEY"
+        ],
+        "endpoints": [
+          {
+            "id": "any",
+            "method": "POST",
+            "pathTemplate": "/orders"
+          }
+        ]
+      },
+      "mockUrl": "http://m",
+      "input": {
+        "exchanges": [
+          {
+            "request": {
+              "method": "POST",
+              "path": "/orders"
+            },
+            "response": {
+              "status": 200,
+              "body": {
+                "json": {
+                  "https://api.example.test": [
+                    "see https://api.example.test/a and https://api.example.test/b"
+                  ]
+                }
+              }
+            }
+          }
+        ]
+      },
+      "expect": {
+        "output": {
+          "stubs": [
+            {
+              "name": "shop any POST /orders",
+              "match": {
+                "method": "POST",
+                "pathTemplate": "/orders"
+              },
+              "respond": {
+                "status": 200,
+                "body": {
+                  "json": {
+                    "https://api.example.test": [
+                      "see http://m/a and http://m/b"
+                    ]
+                  }
+                }
+              }
+            }
+          ]
+        }
+      }
+    },
+    {
+      "name": "text bodies: request matched exactly, response replayed untouched",
+      "spec": {
+        "name": "shop",
+        "baseUrl": "https://api.example.test",
+        "secretEnv": [
+          "SHOP_KEY"
+        ],
+        "endpoints": [
+          {
+            "id": "any",
+            "method": "POST",
+            "pathTemplate": "/orders"
+          }
+        ]
+      },
+      "mockUrl": "http://m",
+      "input": {
+        "exchanges": [
+          {
+            "request": {
+              "method": "POST",
+              "path": "/orders",
+              "body": {
+                "text": "a=1"
+              }
+            },
+            "response": {
+              "status": 200,
+              "body": {
+                "text": "ok https://api.example.test"
+              }
+            }
+          }
+        ]
+      },
+      "expect": {
+        "output": {
+          "stubs": [
+            {
+              "name": "shop any POST /orders",
+              "match": {
+                "method": "POST",
+                "pathTemplate": "/orders",
+                "bodyText": "a=1"
+              },
+              "respond": {
+                "status": 200,
+                "body": {
+                  "text": "ok https://api.example.test"
+                }
+              }
+            }
+          ]
+        }
+      }
+    },
+    {
+      "name": "no response body",
+      "spec": {
+        "name": "shop",
+        "baseUrl": "https://api.example.test",
+        "secretEnv": [
+          "SHOP_KEY"
+        ],
+        "endpoints": [
+          {
+            "id": "any",
+            "method": "POST",
+            "pathTemplate": "/orders"
+          }
+        ]
+      },
+      "mockUrl": "http://m",
+      "input": {
+        "exchanges": [
+          {
+            "request": {
+              "method": "POST",
+              "path": "/orders"
+            },
+            "response": {
+              "status": 204
+            }
+          }
+        ]
+      },
+      "expect": {
+        "output": {
+          "stubs": [
+            {
+              "name": "shop any POST /orders",
+              "match": {
+                "method": "POST",
+                "pathTemplate": "/orders"
+              },
+              "respond": {
+                "status": 204
+              }
+            }
+          ]
+        }
+      }
+    },
+    {
+      "name": "set creates missing parents and pins keep their JSON type",
+      "spec": {
+        "name": "shop",
+        "baseUrl": "https://api.example.test",
+        "secretEnv": [
+          "SHOP_KEY"
+        ],
+        "endpoints": [
+          {
+            "id": "o",
+            "method": "POST",
+            "pathTemplate": "/orders",
+            "pin": {
+              "body": [
+                "$.qty",
+                "$.opts.gift"
+              ]
+            },
+            "set": [
+              {
+                "path": "$.meta.at",
+                "to": 0
+              },
+              {
+                "path": "$.n",
+                "to": null
+              }
+            ]
+          }
+        ]
+      },
+      "mockUrl": "http://m",
+      "input": {
+        "exchanges": [
+          {
+            "request": {
+              "method": "POST",
+              "path": "/orders",
+              "body": {
+                "json": {
+                  "qty": 3,
+                  "opts": {
+                    "gift": true
+                  }
+                }
+              }
+            },
+            "response": {
+              "status": 200,
+              "body": {
+                "json": {
+                  "n": 5
+                }
+              }
+            }
+          }
+        ]
+      },
+      "expect": {
+        "output": {
+          "stubs": [
+            {
+              "name": "shop o POST /orders",
+              "match": {
+                "method": "POST",
+                "pathTemplate": "/orders",
+                "bodySchema": {
+                  "type": "object",
+                  "required": [
+                    "opts",
+                    "qty"
+                  ],
+                  "properties": {
+                    "qty": {
+                      "type": "number"
+                    },
+                    "opts": {
+                      "type": "object",
+                      "required": [
+                        "gift"
+                      ],
+                      "properties": {
+                        "gift": {
+                          "type": "boolean"
+                        }
+                      }
+                    }
+                  }
+                },
+                "bodyValues": {
+                  "$.qty": 3,
+                  "$.opts.gift": true
+                }
+              },
+              "respond": {
+                "status": 200,
+                "body": {
+                  "json": {
+                    "n": null,
+                    "meta": {
+                      "at": 0
+                    }
+                  }
+                }
+              }
+            }
+          ]
+        }
+      }
+    },
+    {
+      "name": "call the spec does not list",
+      "mockUrl": "http://m",
+      "input": {
+        "exchanges": [
+          {
+            "request": {
+              "method": "GET",
+              "path": "/nope"
+            },
+            "response": {
+              "status": 200,
+              "headers": {
+                "content-type": "application/json",
+                "Date": "today"
+              },
+              "body": {
+                "json": {
+                  "id": "7",
+                  "price": 2
+                }
+              }
+            }
+          }
+        ]
+      },
+      "expect": {
+        "problems": [
+          {
+            "code": "unknown-call",
+            "call": "GET /nope"
+          }
+        ]
+      }
+    },
+    {
+      "name": "pinned query parameter and body member were not recorded",
+      "mockUrl": "http://m",
+      "input": {
+        "exchanges": [
+          {
+            "request": {
+              "method": "POST",
+              "path": "/orders",
+              "query": {
+                "n": [
+                  "2"
+                ]
+              },
+              "headers": {
+                "Accept": "application/json"
+              },
+              "body": {
+                "json": {
+                  "qty": 3
+                }
+              }
+            },
+            "response": {
+              "status": 201,
+              "headers": {
+                "Content-Type": "application/json"
+              },
+              "body": {
+                "json": {
+                  "created": "2026-12-18T10:00:00Z",
+                  "link": "https://api.example.test/orders/1"
+                }
+              }
+            }
+          }
+        ]
+      },
+      "expect": {
+        "problems": [
+          {
+            "code": "pin-not-found",
+            "call": "POST /orders",
+            "at": "queryParameters.src"
+          },
+          {
+            "code": "pin-not-found",
+            "call": "POST /orders",
+            "at": "body.$.type"
+          }
+        ]
+      }
+    },
+    {
+      "name": "set on a text response",
+      "mockUrl": "http://m",
+      "input": {
+        "exchanges": [
+          {
+            "request": {
+              "method": "POST",
+              "path": "/orders",
+              "query": {
+                "src": [
+                  "web"
+                ],
+                "n": [
+                  "2"
+                ]
+              },
+              "headers": {
+                "Accept": "application/json"
+              },
+              "body": {
+                "json": {
+                  "type": "buy",
+                  "qty": 3,
+                  "items": [
+                    {
+                      "sku": "a"
+                    }
+                  ]
+                }
+              }
+            },
+            "response": {
+              "status": 201,
+              "headers": {
+                "Content-Type": "application/json"
+              },
+              "body": {
+                "text": "ok"
+              }
+            }
+          }
+        ]
+      },
+      "expect": {
+        "problems": [
+          {
+            "code": "set-not-applicable",
+            "call": "POST /orders",
+            "at": "$.created"
+          }
+        ]
+      }
+    },
+    {
+      "name": "set through a member that is not an object",
+      "spec": {
+        "name": "shop",
+        "baseUrl": "https://api.example.test",
+        "secretEnv": [
+          "SHOP_KEY"
+        ],
+        "endpoints": [
+          {
+            "id": "o",
+            "method": "POST",
+            "pathTemplate": "/orders",
+            "set": [
+              {
+                "path": "$.created.at",
+                "to": 1
+              }
+            ]
+          }
+        ]
+      },
+      "mockUrl": "http://m",
+      "input": {
+        "exchanges": [
+          {
+            "request": {
+              "method": "POST",
+              "path": "/orders",
+              "query": {
+                "src": [
+                  "web"
+                ],
+                "n": [
+                  "2"
+                ]
+              },
+              "headers": {
+                "Accept": "application/json"
+              },
+              "body": {
+                "json": {
+                  "type": "buy",
+                  "qty": 3,
+                  "items": [
+                    {
+                      "sku": "a"
+                    }
+                  ]
+                }
+              }
+            },
+            "response": {
+              "status": 201,
+              "headers": {
+                "Content-Type": "application/json"
+              },
+              "body": {
+                "json": {
+                  "created": "2026-12-18T10:00:00Z",
+                  "link": "https://api.example.test/orders/1"
+                }
+              }
+            }
+          }
+        ]
+      },
+      "expect": {
+        "problems": [
+          {
+            "code": "set-not-applicable",
+            "call": "POST /orders",
+            "at": "$.created.at"
+          }
+        ]
+      }
+    }
+  ]
+}

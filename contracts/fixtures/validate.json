@@ -1,0 +1,1018 @@
+{
+  "stage": "validate",
+  "spec": {
+    "name": "shop",
+    "baseUrl": "https://api.example.test",
+    "secretEnv": [
+      "SHOP_KEY"
+    ],
+    "endpoints": [
+      {
+        "id": "item",
+        "method": "GET",
+        "pathTemplate": "/items/{id}",
+        "pin": {
+          "pathParameters": [
+            "id"
+          ]
+        },
+        "expectStatus": 200,
+        "responseSchema": {
+          "type": "object",
+          "properties": {
+            "id": {
+              "type": "string"
+            },
+            "price": {
+              "type": "number"
+            }
+          },
+          "required": [
+            "id",
+            "price"
+          ]
+        }
+      },
+      {
+        "id": "orders",
+        "method": "POST",
+        "pathTemplate": "/orders",
+        "pin": {
+          "queryParameters": [
+            "src"
+          ],
+          "body": [
+            "$.type"
+          ]
+        },
+        "expectStatus": 201,
+        "set": [
+          {
+            "path": "$.created",
+            "to": "2026-01-01T00:00:00Z"
+          }
+        ]
+      }
+    ]
+  },
+  "cases": [
+    {
+      "name": "a good recording passes through unchanged",
+      "input": {
+        "exchanges": [
+          {
+            "request": {
+              "method": "GET",
+              "path": "/items/7"
+            },
+            "response": {
+              "status": 200,
+              "headers": {
+                "content-type": "application/json",
+                "Date": "today"
+              },
+              "body": {
+                "json": {
+                  "id": "7",
+                  "price": 2
+                }
+              }
+            }
+          },
+          {
+            "request": {
+              "method": "POST",
+              "path": "/orders",
+              "query": {
+                "src": [
+                  "web"
+                ],
+                "n": [
+                  "2"
+                ]
+              },
+              "headers": {
+                "Accept": "application/json"
+              },
+              "body": {
+                "json": {
+                  "type": "buy",
+                  "qty": 3,
+                  "items": [
+                    {
+                      "sku": "a"
+                    }
+                  ]
+                }
+              }
+            },
+            "response": {
+              "status": 201,
+              "headers": {
+                "Content-Type": "application/json"
+              },
+              "body": {
+                "json": {
+                  "created": "2026-12-18T10:00:00Z",
+                  "link": "https://api.example.test/orders/1"
+                }
+              }
+            }
+          }
+        ]
+      },
+      "expect": {
+        "passes": true
+      }
+    },
+    {
+      "name": "empty recording",
+      "input": {
+        "exchanges": []
+      },
+      "expect": {
+        "problems": [
+          {
+            "code": "empty-recording"
+          }
+        ]
+      }
+    },
+    {
+      "name": "call the spec does not list",
+      "input": {
+        "exchanges": [
+          {
+            "request": {
+              "method": "GET",
+              "path": "/nope"
+            },
+            "response": {
+              "status": 200,
+              "headers": {
+                "content-type": "application/json",
+                "Date": "today"
+              },
+              "body": {
+                "json": {
+                  "id": "7",
+                  "price": 2
+                }
+              }
+            }
+          }
+        ]
+      },
+      "expect": {
+        "problems": [
+          {
+            "code": "unknown-call",
+            "call": "GET /nope"
+          }
+        ]
+      }
+    },
+    {
+      "name": "method must match too",
+      "input": {
+        "exchanges": [
+          {
+            "request": {
+              "method": "DELETE",
+              "path": "/items/7"
+            },
+            "response": {
+              "status": 200,
+              "headers": {
+                "content-type": "application/json",
+                "Date": "today"
+              },
+              "body": {
+                "json": {
+                  "id": "7",
+                  "price": 2
+                }
+              }
+            }
+          }
+        ]
+      },
+      "expect": {
+        "problems": [
+          {
+            "code": "unknown-call",
+            "call": "DELETE /items/7"
+          }
+        ]
+      }
+    },
+    {
+      "name": "a segment does not span a slash",
+      "input": {
+        "exchanges": [
+          {
+            "request": {
+              "method": "GET",
+              "path": "/items/7/8"
+            },
+            "response": {
+              "status": 200,
+              "headers": {
+                "content-type": "application/json",
+                "Date": "today"
+              },
+              "body": {
+                "json": {
+                  "id": "7",
+                  "price": 2
+                }
+              }
+            }
+          }
+        ]
+      },
+      "expect": {
+        "problems": [
+          {
+            "code": "unknown-call",
+            "call": "GET /items/7/8"
+          }
+        ]
+      }
+    },
+    {
+      "name": "unexpected status",
+      "input": {
+        "exchanges": [
+          {
+            "request": {
+              "method": "POST",
+              "path": "/orders",
+              "query": {
+                "src": [
+                  "web"
+                ],
+                "n": [
+                  "2"
+                ]
+              },
+              "headers": {
+                "Accept": "application/json"
+              },
+              "body": {
+                "json": {
+                  "type": "buy",
+                  "qty": 3,
+                  "items": [
+                    {
+                      "sku": "a"
+                    }
+                  ]
+                }
+              }
+            },
+            "response": {
+              "status": 500,
+              "headers": {
+                "Content-Type": "application/json"
+              },
+              "body": {
+                "json": {
+                  "created": "2026-12-18T10:00:00Z",
+                  "link": "https://api.example.test/orders/1"
+                }
+              }
+            }
+          }
+        ]
+      },
+      "expect": {
+        "problems": [
+          {
+            "code": "unexpected-status",
+            "call": "POST /orders"
+          }
+        ]
+      }
+    },
+    {
+      "name": "response shape",
+      "input": {
+        "exchanges": [
+          {
+            "request": {
+              "method": "GET",
+              "path": "/items/7"
+            },
+            "response": {
+              "status": 200,
+              "headers": {
+                "content-type": "application/json",
+                "Date": "today"
+              },
+              "body": {
+                "json": {
+                  "id": 7
+                }
+              }
+            }
+          }
+        ]
+      },
+      "expect": {
+        "problems": [
+          {
+            "code": "wrong-type",
+            "call": "GET /items/7",
+            "at": "$.id"
+          },
+          {
+            "code": "missing",
+            "call": "GET /items/7",
+            "at": "$.price"
+          }
+        ]
+      }
+    },
+    {
+      "name": "text body where a schema is expected",
+      "input": {
+        "exchanges": [
+          {
+            "request": {
+              "method": "GET",
+              "path": "/items/7"
+            },
+            "response": {
+              "status": 200,
+              "headers": {
+                "content-type": "application/json",
+                "Date": "today"
+              },
+              "body": {
+                "text": "<html>"
+              }
+            }
+          }
+        ]
+      },
+      "expect": {
+        "problems": [
+          {
+            "code": "body-not-json",
+            "call": "GET /items/7"
+          }
+        ]
+      }
+    },
+    {
+      "name": "no body where a schema is expected",
+      "input": {
+        "exchanges": [
+          {
+            "request": {
+              "method": "GET",
+              "path": "/items/7"
+            },
+            "response": {
+              "status": 200,
+              "headers": {
+                "content-type": "application/json",
+                "Date": "today"
+              }
+            }
+          }
+        ]
+      },
+      "expect": {
+        "problems": [
+          {
+            "code": "body-not-json",
+            "call": "GET /items/7"
+          }
+        ]
+      }
+    },
+    {
+      "name": "every problem is reported, not just the first",
+      "input": {
+        "exchanges": [
+          {
+            "request": {
+              "method": "GET",
+              "path": "/items/7"
+            },
+            "response": {
+              "status": 404,
+              "headers": {
+                "content-type": "application/json",
+                "Date": "today"
+              },
+              "body": {
+                "text": "gone"
+              }
+            }
+          },
+          {
+            "request": {
+              "method": "POST",
+              "path": "/nope",
+              "query": {
+                "src": [
+                  "web"
+                ],
+                "n": [
+                  "2"
+                ]
+              },
+              "headers": {
+                "Accept": "application/json"
+              },
+              "body": {
+                "json": {
+                  "type": "buy",
+                  "qty": 3,
+                  "items": [
+                    {
+                      "sku": "a"
+                    }
+                  ]
+                }
+              }
+            },
+            "response": {
+              "status": 201,
+              "headers": {
+                "Content-Type": "application/json"
+              },
+              "body": {
+                "json": {
+                  "created": "2026-12-18T10:00:00Z",
+                  "link": "https://api.example.test/orders/1"
+                }
+              }
+            }
+          }
+        ]
+      },
+      "expect": {
+        "problems": [
+          {
+            "code": "unexpected-status",
+            "call": "GET /items/7"
+          },
+          {
+            "code": "body-not-json",
+            "call": "GET /items/7"
+          },
+          {
+            "code": "unknown-call",
+            "call": "POST /nope"
+          }
+        ]
+      }
+    },
+    {
+      "name": "input that is not a recording",
+      "input": {
+        "mappings": []
+      },
+      "expect": {
+        "problems": [
+          {
+            "code": "invalid-recording",
+            "at": "$.exchanges"
+          },
+          {
+            "code": "invalid-recording",
+            "at": "$.mappings"
+          }
+        ]
+      }
+    },
+    {
+      "name": "body with both json and text",
+      "input": {
+        "exchanges": [
+          {
+            "request": {
+              "method": "GET",
+              "path": "/items/7"
+            },
+            "response": {
+              "status": 200,
+              "headers": {
+                "content-type": "application/json",
+                "Date": "today"
+              },
+              "body": {
+                "json": 1,
+                "text": "1"
+              }
+            }
+          }
+        ]
+      },
+      "expect": {
+        "problems": [
+          {
+            "code": "invalid-recording",
+            "at": "$.exchanges[0].response.body"
+          }
+        ]
+      }
+    },
+    {
+      "name": "spec with an unknown member",
+      "spec": {
+        "name": "shop",
+        "baseUrl": "https://api.example.test",
+        "secretEnv": [
+          "SHOP_KEY"
+        ],
+        "endpoints": [
+          {
+            "id": "item",
+            "method": "GET",
+            "pathTemplate": "/items/{id}",
+            "pin": {
+              "pathParameters": [
+                "id"
+              ]
+            },
+            "expectStatus": 200,
+            "responseSchema": {
+              "type": "object",
+              "properties": {
+                "id": {
+                  "type": "string"
+                },
+                "price": {
+                  "type": "number"
+                }
+              },
+              "required": [
+                "id",
+                "price"
+              ]
+            }
+          },
+          {
+            "id": "orders",
+            "method": "POST",
+            "pathTemplate": "/orders",
+            "pin": {
+              "queryParameters": [
+                "src"
+              ],
+              "body": [
+                "$.type"
+              ]
+            },
+            "expectStatus": 201,
+            "set": [
+              {
+                "path": "$.created",
+                "to": "2026-01-01T00:00:00Z"
+              }
+            ]
+          }
+        ],
+        "colour": "red"
+      },
+      "input": {
+        "exchanges": [
+          {
+            "request": {
+              "method": "GET",
+              "path": "/items/7"
+            },
+            "response": {
+              "status": 200,
+              "headers": {
+                "content-type": "application/json",
+                "Date": "today"
+              },
+              "body": {
+                "json": {
+                  "id": "7",
+                  "price": 2
+                }
+              }
+            }
+          }
+        ]
+      },
+      "expect": {
+        "problems": [
+          {
+            "code": "invalid-spec",
+            "at": "$.colour"
+          }
+        ]
+      }
+    },
+    {
+      "name": "spec pins a segment the template lacks",
+      "spec": {
+        "name": "shop",
+        "baseUrl": "https://api.example.test",
+        "secretEnv": [
+          "SHOP_KEY"
+        ],
+        "endpoints": [
+          {
+            "id": "item",
+            "method": "GET",
+            "pathTemplate": "/items/{id}",
+            "pin": {
+              "pathParameters": [
+                "sku"
+              ]
+            },
+            "expectStatus": 200,
+            "responseSchema": {
+              "type": "object",
+              "properties": {
+                "id": {
+                  "type": "string"
+                },
+                "price": {
+                  "type": "number"
+                }
+              },
+              "required": [
+                "id",
+                "price"
+              ]
+            }
+          }
+        ]
+      },
+      "input": {
+        "exchanges": [
+          {
+            "request": {
+              "method": "GET",
+              "path": "/items/7"
+            },
+            "response": {
+              "status": 200,
+              "headers": {
+                "content-type": "application/json",
+                "Date": "today"
+              },
+              "body": {
+                "json": {
+                  "id": "7",
+                  "price": 2
+                }
+              }
+            }
+          }
+        ]
+      },
+      "expect": {
+        "problems": [
+          {
+            "code": "invalid-spec",
+            "at": "$.endpoints[0].pin.pathParameters[0]"
+          }
+        ]
+      }
+    },
+    {
+      "name": "spec with an unresolved responseSchema",
+      "spec": {
+        "name": "shop",
+        "baseUrl": "https://api.example.test",
+        "secretEnv": [
+          "SHOP_KEY"
+        ],
+        "endpoints": [
+          {
+            "id": "item",
+            "method": "GET",
+            "pathTemplate": "/items/{id}",
+            "pin": {
+              "pathParameters": [
+                "id"
+              ]
+            },
+            "expectStatus": 200,
+            "responseSchema": "item.schema.json"
+          }
+        ]
+      },
+      "input": {
+        "exchanges": [
+          {
+            "request": {
+              "method": "GET",
+              "path": "/items/7"
+            },
+            "response": {
+              "status": 200,
+              "headers": {
+                "content-type": "application/json",
+                "Date": "today"
+              },
+              "body": {
+                "json": {
+                  "id": "7",
+                  "price": 2
+                }
+              }
+            }
+          }
+        ]
+      },
+      "expect": {
+        "problems": [
+          {
+            "code": "invalid-spec",
+            "at": "$.endpoints[0].responseSchema"
+          }
+        ]
+      }
+    },
+    {
+      "name": "spec whose responseSchema uses an unsupported keyword",
+      "spec": {
+        "name": "shop",
+        "baseUrl": "https://api.example.test",
+        "secretEnv": [
+          "SHOP_KEY"
+        ],
+        "endpoints": [
+          {
+            "id": "item",
+            "method": "GET",
+            "pathTemplate": "/items/{id}",
+            "pin": {
+              "pathParameters": [
+                "id"
+              ]
+            },
+            "expectStatus": 200,
+            "responseSchema": {
+              "oneOf": []
+            }
+          }
+        ]
+      },
+      "input": {
+        "exchanges": [
+          {
+            "request": {
+              "method": "GET",
+              "path": "/items/7"
+            },
+            "response": {
+              "status": 200,
+              "headers": {
+                "content-type": "application/json",
+                "Date": "today"
+              },
+              "body": {
+                "json": {
+                  "id": "7",
+                  "price": 2
+                }
+              }
+            }
+          }
+        ]
+      },
+      "expect": {
+        "problems": [
+          {
+            "code": "invalid-spec",
+            "at": "$.endpoints[0].responseSchema.oneOf"
+          }
+        ]
+      }
+    },
+    {
+      "name": "spec with a malformed path template",
+      "spec": {
+        "name": "shop",
+        "baseUrl": "https://api.example.test",
+        "secretEnv": [
+          "SHOP_KEY"
+        ],
+        "endpoints": [
+          {
+            "id": "item",
+            "method": "GET",
+            "pathTemplate": "items/{id",
+            "pin": {},
+            "expectStatus": 200,
+            "responseSchema": {
+              "type": "object",
+              "properties": {
+                "id": {
+                  "type": "string"
+                },
+                "price": {
+                  "type": "number"
+                }
+              },
+              "required": [
+                "id",
+                "price"
+              ]
+            }
+          }
+        ]
+      },
+      "input": {
+        "exchanges": [
+          {
+            "request": {
+              "method": "GET",
+              "path": "/items/7"
+            },
+            "response": {
+              "status": 200,
+              "headers": {
+                "content-type": "application/json",
+                "Date": "today"
+              },
+              "body": {
+                "json": {
+                  "id": "7",
+                  "price": 2
+                }
+              }
+            }
+          }
+        ]
+      },
+      "expect": {
+        "problems": [
+          {
+            "code": "invalid-spec",
+            "at": "$.endpoints[0].pathTemplate"
+          }
+        ]
+      }
+    },
+    {
+      "name": "spec with a pin path that is not dotted",
+      "spec": {
+        "name": "shop",
+        "baseUrl": "https://api.example.test",
+        "secretEnv": [
+          "SHOP_KEY"
+        ],
+        "endpoints": [
+          {
+            "id": "orders",
+            "method": "POST",
+            "pathTemplate": "/orders",
+            "pin": {
+              "body": [
+                "$.items[0].sku"
+              ]
+            },
+            "expectStatus": 201,
+            "set": [
+              {
+                "path": "$.created",
+                "to": "2026-01-01T00:00:00Z"
+              }
+            ]
+          }
+        ]
+      },
+      "input": {
+        "exchanges": [
+          {
+            "request": {
+              "method": "POST",
+              "path": "/orders",
+              "query": {
+                "src": [
+                  "web"
+                ],
+                "n": [
+                  "2"
+                ]
+              },
+              "headers": {
+                "Accept": "application/json"
+              },
+              "body": {
+                "json": {
+                  "type": "buy",
+                  "qty": 3,
+                  "items": [
+                    {
+                      "sku": "a"
+                    }
+                  ]
+                }
+              }
+            },
+            "response": {
+              "status": 201,
+              "headers": {
+                "Content-Type": "application/json"
+              },
+              "body": {
+                "json": {
+                  "created": "2026-12-18T10:00:00Z",
+                  "link": "https://api.example.test/orders/1"
+                }
+              }
+            }
+          }
+        ]
+      },
+      "expect": {
+        "problems": [
+          {
+            "code": "invalid-spec",
+            "at": "$.endpoints[0].pin.body[0]"
+          }
+        ]
+      }
+    },
+    {
+      "name": "first matching endpoint wins",
+      "spec": {
+        "name": "shop",
+        "baseUrl": "https://api.example.test",
+        "secretEnv": [
+          "SHOP_KEY"
+        ],
+        "endpoints": [
+          {
+            "id": "special",
+            "method": "GET",
+            "pathTemplate": "/items/7",
+            "expectStatus": 404
+          },
+          {
+            "id": "item",
+            "method": "GET",
+            "pathTemplate": "/items/{id}",
+            "pin": {
+              "pathParameters": [
+                "id"
+              ]
+            },
+            "expectStatus": 200,
+            "responseSchema": {
+              "type": "object",
+              "properties": {
+                "id": {
+                  "type": "string"
+                },
+                "price": {
+                  "type": "number"
+                }
+              },
+              "required": [
+                "id",
+                "price"
+              ]
+            }
+          }
+        ]
+      },
+      "input": {
+        "exchanges": [
+          {
+            "request": {
+              "method": "GET",
+              "path": "/items/7"
+            },
+            "response": {
+              "status": 200,
+              "headers": {
+                "content-type": "application/json",
+                "Date": "today"
+              },
+              "body": {
+                "json": {
+                  "id": "7",
+                  "price": 2
+                }
+              }
+            }
+          }
+        ]
+      },
+      "expect": {
+        "problems": [
+          {
+            "code": "unexpected-status",
+            "call": "GET /items/7"
+          }
+        ]
+      }
+    }
+  ]
+}
